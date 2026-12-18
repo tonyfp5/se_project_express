@@ -1,29 +1,24 @@
 
-const { HTTP_STATUS } = require('../utils/constants');
-const ClothingItem = require("../models/clothingItem");
 
-const {
-  BAD_REQUEST,
-  NOT_FOUND,
-  INTERNAL_SERVER_ERROR,
-} = require("../utils/errors");
+const { HTTP_STATUS } = require("../utils/constants");
+const ClothingItem = require("../models/clothingItem");
 
 const handleError = (err, res) => {
   console.error(err);
 
   if (err.name === "DocumentNotFoundError") {
-    return res.status(NOT_FOUND).send({
+    return res.status(HTTP_STATUS.NOT_FOUND).send({
       message: "Clothing item not found",
     });
   }
 
   if (err.name === "CastError" || err.name === "ValidationError") {
-    return res.status(BAD_REQUEST).send({
+    return res.status(HTTP_STATUS.BAD_REQUEST).send({
       message: "Invalid clothing item data or ID",
     });
   }
 
-  return res.status(INTERNAL_SERVER_ERROR).send({
+  return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send({
     message: "Internal server error",
   });
 };
@@ -55,10 +50,20 @@ const getItems = (req, res) => {
 const deleteItem = (req, res) => {
   const { itemId } = req.params;
 
-  ClothingItem.findByIdAndDelete(itemId)
+  ClothingItem.findById(itemId)
     .orFail()
     .then((item) => {
-      res.status(HTTP_STATUS.OK).send({ data: item });
+      if (item.owner.toString() !== req.user._id.toString()) {
+        return res.status(HTTP_STATUS.FORBIDDEN).send({
+          message: "You do not have permission to delete this item",
+        });
+      }
+
+      return ClothingItem.findByIdAndDelete(itemId)
+        .orFail()
+        .then((deletedItem) => res.status(HTTP_STATUS.OK).send({
+            data: deletedItem,
+          }));
     })
     .catch((err) => handleError(err, res));
 };
@@ -88,7 +93,7 @@ const dislikeItem = (req, res) => {
   )
     .orFail()
     .then((item) => {
-      res.status(200).send({ data: item });
+      res.status(HTTP_STATUS.OK).send({ data: item });
     })
     .catch((err) => handleError(err, res));
 };
@@ -100,3 +105,4 @@ module.exports = {
   likeItem,
   dislikeItem,
 };
+
