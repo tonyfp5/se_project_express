@@ -97,7 +97,7 @@ This middleware is intended for development purposes and is not a production aut
 
 Developed by Fp
 
-GitHub: https://github.com/tonyfp5
+GitHub: https://github.com/tonyfp5/se_project_express 
 
 
 ## Project Pitch Video
