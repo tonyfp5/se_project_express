@@ -98,3 +98,9 @@ This middleware is intended for development purposes and is not a production aut
 Developed by Fp
 
 GitHub: https://github.com/tonyfp5
+
+
+## Project Pitch Video
+
+Check out [this video](https://drive.google.com/file/d/1UqDGX0pAJX_tvZLA7ZI-tp3ZKeQSmXra/view?usp=sharing), where I describe my project and some challenges I faced while building it.
+
